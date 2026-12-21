@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chess Guider">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>Chess Guider — Practice</title>
+<style>
+:root{color-scheme:dark;--bg:#0b110f;--panel:#121b17;--panel2:#17231d;--line:#293a31;--text:#eef4ef;--muted:#93a79a;--green:#9bd36a;--green2:#6f9f49;--yellow:#efe879;--red:#f07870;--boardlight:#e7ead2;--boarddark:#77965a;--shadow:0 20px 60px #0005}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% -10%,#29452e55,transparent 38%),radial-gradient(ellipse at 90% 10%,#173b3155,transparent 32%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input{font:inherit}button{color:inherit}
+.app{max-width:1440px;margin:auto;padding:24px clamp(14px,3vw,38px) 36px}
+.floating-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px;border:1px solid #405444;border-radius:12px;background:linear-gradient(110deg,#1e2c20,#131c17);box-shadow:0 8px 24px #0004}.floating-controls[hidden]{display:none!important}.float-title{font-size:11px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#cbe9a8;white-space:nowrap}.opacity-control{display:flex;align-items:center;gap:8px;color:#b8c9bb;font-size:11px}.opacity-control input{width:112px;accent-color:var(--green)}.opacity-readout{min-width:34px;color:#e8f1df;font-weight:800}.pin-toggle{min-width:90px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:13px}.brand-icon{width:48px;height:48px;display:grid;place-items:center;background:linear-gradient(145deg,#b5e883,#74a94d);color:#152116;border-radius:15px;font-size:30px;box-shadow:0 8px 24px #7ab64a35}
+.brand h1{font-size:clamp(20px,3vw,27px);line-height:1.1;margin:0;letter-spacing:-.04em}.brand p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.top-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:8px 11px;background:#101813;color:#c9d8cc;font-size:12px;white-space:nowrap}.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.notice{display:flex;gap:11px;align-items:flex-start;padding:12px 15px;margin-bottom:20px;border:1px solid #5f612c;border-radius:12px;background:linear-gradient(90deg,#292a17,#1c2117);color:#d7d4a0;font-size:12px;line-height:1.55}.notice strong{color:#f1e894}.notice .notice-icon{font-size:17px;line-height:1}
+.install-hint{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;margin:-8px 0 14px;border:1px solid #344b39;border-radius:11px;background:#132018;color:#bed0c0;font-size:11px;line-height:1.5}.install-hint strong{color:#d8efb5}.install-hint[hidden],body.pwa-installed .install-hint{display:none!important}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(355px,.88fr);gap:22px;align-items:start}
+.card{background:linear-gradient(160deg,#141e19,#111914);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.board-card{padding:16px}.board-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:1px 2px 14px}.section-eyebrow{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:800}.turn-chip{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);background:#0d1511;border-radius:999px;font-size:12px;color:#d5e1d7}.turn-chip .turn-dot{width:10px;height:10px;border:1px solid #abb5aa;border-radius:50%;background:#f3f3e9}.turn-chip.black .turn-dot{background:#29322c;border-color:#839184}
+.board-shell{width:min(100%,690px);margin:auto;padding:7px;border-radius:14px;background:linear-gradient(140deg,#725a3e,#312d26 45%,#725a3e);box-shadow:0 14px 36px #0008}.board{display:grid;width:100%;aspect-ratio:1/1;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));border-radius:8px;overflow:hidden;isolation:isolate}.square{position:relative;display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;aspect-ratio:1/1;padding:0;border:0;cursor:pointer;touch-action:manipulation;transition:filter .12s,background-color .12s}.square.light{background:var(--boardlight)}.square.dark{background:var(--boarddark)}.square:hover{filter:brightness(1.08);z-index:2}.square:focus-visible{outline:3px solid #fff;outline-offset:-4px;z-index:3}.square.last-from,.square.last-to{background-image:linear-gradient(#f0dc4077,#f0dc4077)}.square.best-from{background-image:linear-gradient(#acd86c88,#acd86c88)}.square.best-to{background-image:linear-gradient(#f3ec628c,#f3ec628c)}.square.selected{box-shadow:inset 0 0 0 4px #f7f76b;z-index:2}
+.piece{position:relative;z-index:1;font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(28px,7.2vw,68px);line-height:1;transform:translateY(-2%);pointer-events:none;user-select:none}.piece.white{color:#fff;text-shadow:0 1px 1px #161616,0 2px 2px #252525,0 0 3px #111}.piece.black{color:#202520;text-shadow:0 1px 1px #fff7,0 0 2px #fff}
+.coord{position:absolute;z-index:2;font-size:clamp(9px,1.25vw,12px);font-weight:800;line-height:1;opacity:.78;pointer-events:none}.coord.rank{top:4px;left:5px}.coord.file{right:5px;bottom:4px}.square.light .coord{color:#637c4d}.square.dark .coord{color:#f2f1d9}
+.move-dot{position:absolute;width:25%;height:25%;border-radius:50%;background:#17251b66;z-index:2;pointer-events:none}.capture-ring{position:absolute;inset:5%;border:clamp(3px,.65vw,6px) solid #18211777;border-radius:50%;z-index:2;pointer-events:none}.hint-badge{position:absolute;z-index:3;top:3px;right:3px;font-size:clamp(8px,1vw,10px);font-weight:900;letter-spacing:.03em;padding:3px 5px;border-radius:5px;background:#182719d9;color:#d8f3a6;pointer-events:none}
+.board-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:13px 3px 1px;color:var(--muted);font-size:12px}.board-foot strong{color:#dbe8dd;font-weight:600}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #35483b;border-radius:10px;background:#1a271f;padding:10px 13px;color:#e4eee6;font-size:13px;font-weight:700;cursor:pointer;transition:transform .12s,background .12s,border .12s}.btn:hover{transform:translateY(-1px);background:#223128;border-color:#58734d}.btn:active{transform:translateY(0)}.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}.btn.primary{color:#172116;background:linear-gradient(145deg,#b0e17c,#83b856);border-color:#9bcf6a}.btn.primary:hover{background:linear-gradient(145deg,#c1ed91,#96ca66)}.btn.ghost{background:transparent}.btn.danger{color:#f5aaa5;border-color:#563837;background:#211715}.btn.small{padding:7px 10px;font-size:12px}
+.side{display:flex;flex-direction:column;gap:14px}.coach{padding:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.panel-head h2,.subhead{margin:0;font-size:14px;letter-spacing:-.01em}.engine-status{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}.engine-status .status-dot{width:7px;height:7px;border-radius:50%;background:#65796b}.engine-status.ready .status-dot{background:var(--green);box-shadow:0 0 9px #9bd36a77}.engine-status.thinking .status-dot{background:#f0cd62;animation:pulse 1s infinite alternate}.engine-status.error .status-dot{background:var(--red)}@keyframes pulse{to{opacity:.35}}
+.recommend{position:relative;overflow:hidden;padding:17px;border:1px solid #526744;border-radius:15px;background:radial-gradient(ellipse at 100% 0%,#39542a66,transparent 52%),linear-gradient(145deg,#1c2a1d,#111a15)}.recommend-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.best-label{font-size:10px;text-transform:uppercase;letter-spacing:.15em;font-weight:900;color:#b7dc85}.best-move{font-size:clamp(33px,5vw,44px);font-weight:850;line-height:1.1;letter-spacing:-.04em;margin-top:8px;color:#f3f2d8;min-height:48px}.move-route{margin-top:5px;color:#bfd0c3;font-size:13px}.route-square{display:inline-grid;place-items:center;border:1px solid #49614a;background:#142018;border-radius:6px;padding:3px 7px;font-weight:800;color:#d7edbd}.eval-chip{border:1px solid #435346;background:#111a15;border-radius:9px;padding:7px 9px;font-size:11px;color:#d8e7da;white-space:nowrap}.eval-chip strong{color:#d8efb5;font-size:13px}.eval-track{display:flex;height:8px;margin:15px 0 9px;overflow:hidden;border:1px solid #82917f;border-radius:999px;background:#222}.eval-white{height:100%;background:linear-gradient(90deg,#fff,#d9dfd1);transition:width .4s}.eval-black{flex:1;height:100%;background:#252a27}.eval-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.recommend .btn{width:100%;margin-top:14px}
+.engine-controls{display:grid;grid-template-columns:1.25fr 1fr;gap:9px;margin-top:13px}.control label{display:block;margin:0 0 6px 1px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.control select,.fen-input{width:100%;border:1px solid #304137;border-radius:9px;background:#0e1712;color:#e5eee7;padding:10px 11px;outline:none;font-size:12px}.control select:focus,.fen-input:focus{border-color:#8db765;box-shadow:0 0 0 3px #9bd36a1c}.engine-note{margin-top:9px;color:#829387;font-size:10px;line-height:1.5}.analysis-card{padding:15px 17px}.subhead-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.subhead-row .subhead{font-size:13px}.depth-badge{font-size:10px;color:#aec09f;background:#1b281f;border:1px solid #35473a;border-radius:999px;padding:5px 8px}.lines{display:flex;flex-direction:column;gap:7px}.line-item{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 10px;border:1px solid #27372e;border-radius:10px;background:#0f1712}.line-num{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#213124;color:#bcdf94;font-size:10px;font-weight:900}.line-san{font-weight:750;font-size:12px;color:#e5efe4;line-height:1.45;overflow-wrap:anywhere}.line-score{font-size:10px;color:#b8ccaa;white-space:nowrap;padding-top:2px}.line-empty{padding:12px 10px;color:#85958a;font-size:12px;border:1px dashed #304036;border-radius:10px;line-height:1.5}.progress-info{margin-top:9px;display:flex;justify-content:space-between;gap:8px;color:#809187;font-size:10px}
+.history-card{padding:15px 17px}.history-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.history-toolbar h2{margin:0;font-size:13px}.history-count{font-size:10px;color:var(--muted)}.move-list{display:flex;flex-direction:column;gap:3px;max-height:190px;overflow:auto;padding-right:3px}.move-row{display:grid;grid-template-columns:32px 1fr 1fr;gap:6px;align-items:center;min-height:31px;border-radius:7px;padding:3px 7px;color:#c9d6cb;font-size:12px}.move-row:nth-child(odd){background:#0f1712}.move-no{color:#75877b;font-size:10px}.move-san{font-variant-numeric:tabular-nums}.move-san.latest{color:#c5ec9b;font-weight:800}.empty-history{color:#7e9084;font-size:12px;padding:8px 2px}.fen-wrap{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:11px}.fen-input{min-width:0;font-size:11px}.footer-note{color:#728378;font-size:10px;line-height:1.5;margin:0 2px}.status-line{margin-top:10px;min-height:18px;color:#9bad9f;font-size:11px;line-height:1.5}
+.promotion-cover,.confirm-cover{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:18px;background:#050908c9;backdrop-filter:blur(8px)}.promotion-cover.open,.confirm-cover.open{display:grid}.dialog{width:min(100%,370px);padding:19px;border:1px solid #394c3e;border-radius:16px;background:#142019;box-shadow:0 25px 90px #000a}.dialog h3{margin:0 0 7px;font-size:18px}.dialog p{color:var(--muted);font-size:12px;line-height:1.55}.promo-options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}.promo-choice{border:1px solid #3d5243;border-radius:10px;background:#1a2a1e;font-size:31px;padding:9px;cursor:pointer}.promo-choice:hover{background:#2b3f2a;border-color:#9bd36a}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.toast{position:fixed;z-index:20;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;border:1px solid #476043;border-radius:999px;background:#1c2b20;padding:10px 15px;color:#e5f3dc;font-size:12px;box-shadow:var(--shadow);transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr);max-width:800px;margin:auto}.side{display:grid;grid-template-columns:1fr 1fr;align-items:start}.coach{grid-row:span 2}.board-shell{width:min(100%,640px)}}
+@media(max-width:620px){.app{padding:14px 10px 24px}.topbar{align-items:flex-start}.brand-icon{width:41px;height:41px;font-size:25px;border-radius:13px}.brand p{font-size:11px}.top-meta .pill:nth-child(2){display:none}.notice{font-size:11px;padding:10px 11px;margin-bottom:13px}.layout{gap:13px}.board-card{padding:10px;border-radius:14px}.board-head{margin:1px 2px 10px}.board-shell{padding:5px;border-radius:10px}.board{border-radius:6px}.piece{font-size:clamp(26px,10vw,53px)}.square .coord{font-size:9px}.action-row .btn{flex:1 1 auto;padding:9px 9px;font-size:11px}.side{display:flex;gap:11px}.coach,.analysis-card,.history-card{padding:13px}.recommend{padding:14px}.engine-controls{grid-template-columns:1fr 1fr}.best-move{font-size:37px}.move-list{max-height:150px}.board-foot{font-size:10px}}
+body.desktop-floating .app{max-width:none;padding:12px 14px 18px}body.desktop-floating .notice{display:none}body.desktop-floating .topbar{margin-bottom:11px}body.desktop-floating .brand-icon{width:38px;height:38px;font-size:24px;border-radius:12px}body.desktop-floating .brand h1{font-size:21px}body.desktop-floating .brand p{font-size:11px}body.desktop-floating .layout{grid-template-columns:minmax(0,1fr) minmax(320px,.95fr);gap:12px;max-width:none;margin:0}body.desktop-floating .side{display:flex;gap:9px}body.desktop-floating .board-card{padding:11px;border-radius:14px}body.desktop-floating .board-head{margin-bottom:9px}body.desktop-floating .board-shell{width:100%;max-width:620px;padding:5px}body.desktop-floating .action-row{gap:5px;margin-top:9px}body.desktop-floating .action-row .btn{flex:1 1 auto;padding:8px 7px;font-size:11px}body.desktop-floating .coach,body.desktop-floating .analysis-card,body.desktop-floating .history-card{padding:11px}body.desktop-floating .recommend{padding:12px}body.desktop-floating .best-move{font-size:35px;min-height:39px}body.desktop-floating .engine-note,body.desktop-floating .footer-note{display:none}body.desktop-floating .control select{padding:8px 9px}body.desktop-floating .move-list{max-height:100px}body.desktop-floating .card{border-radius:13px}@media(max-width:740px){body.desktop-floating .layout{grid-template-columns:minmax(0,1fr)}body.desktop-floating .side{display:flex}body.desktop-floating .board-shell{width:min(100%,520px)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="floating-controls" id="floatingControls" hidden>
+    <span class="float-title">♞ Floating practice</span>
+    <label class="opacity-control" for="opacityRange">Opacity <input id="opacityRange" type="range" min="40" max="100" step="5" value="50"><strong class="opacity-readout" id="opacityReadout">50%</strong></label>
+    <button class="btn small primary pin-toggle" id="pinToggle" type="button" aria-pressed="true">📌 Pinned</button>
+  </div>
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">♞</div><div><h1>Chess Guider</h1><p>Play both sides. Get a Stockfish recommendation every turn.</p></div></div>
+    <div class="top-meta"><span class="pill"><span class="dot-live"></span>Local practice board</span><span class="pill" id="saveBadge">Auto-save on this device</span></div>
+  </header>
+  <div class="notice"><span class="notice-icon">ⓘ</span><div><strong>Practice & post-game analysis only.</strong> This standalone board does not connect to chess.com or read live games. Play both sides here, or analyze a finished game's FEN.</div></div>
+  <div class="install-hint" id="installHint"><span>📲</span><div><strong>Install for offline play:</strong> Open this secure link once, then choose <em>Add to Home Screen</em> (Safari: Share button; Android Chrome: menu). The Lite engine and page cache for offline use; games stay saved on this phone.</div></div>
+
+  <main class="layout">
+    <section class="board-card card" aria-label="Chess board and controls">
+      <div class="board-head"><div><div class="section-eyebrow">Your board</div><div style="margin-top:4px;color:#809286;font-size:11px" id="moveCount">New game · 0 half-moves</div></div><div class="turn-chip" id="turnChip"><span class="turn-dot"></span><span id="turnText">White to move</span></div></div>
+      <div class="board-shell"><div class="board" id="board" role="grid" aria-label="Chessboard"></div></div>
+      <div class="board-foot"><span id="gameState"><strong>Make a move</strong> — guidance updates automatically</span><span id="orientationLabel">White view</span></div>
+      <div class="action-row">
+        <button class="btn" id="newGameBtn" type="button">＋ New game</button>
+        <button class="btn" id="undoBtn" type="button">↶ Undo</button>
+        <button class="btn" id="flipBtn" type="button">⇵ Flip board</button>
+        <button class="btn ghost" id="copyFenBtn" type="button">Copy FEN</button>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Move guide and analysis">
+      <section class="coach card">
+        <div class="panel-head"><h2>Move guide</h2><div class="engine-status thinking" id="engineStatus"><span class="status-dot"></span><span id="engineStatusText">Loading engine…</span></div></div>
+        <div class="recommend">
+          <div class="recommend-top"><div><div class="best-label" id="bestLabel">Best move · White</div><div class="best-move" id="bestMove">…</div><div class="move-route" id="moveRoute">Finding the best continuation</div></div><div class="eval-chip" id="evalChip">Eval<br><strong>—</strong></div></div>
+          <div class="eval-track" aria-label="Position evaluation"><div class="eval-white" id="evalWhite" style="width:50%"></div><div class="eval-black"></div></div>
+          <div class="eval-caption"><span>White advantage</span><span id="evalText">Waiting for engine</span><span>Black advantage</span></div>
+          <button class="btn primary" id="playBestBtn" type="button" disabled>▶ &nbsp;Play recommended move</button>
+        </div>
+        <div class="engine-controls">
+          <div class="control"><label for="engineSelect">Mobile engine</label><select id="engineSelect"><option value="lite">Stockfish 19 Lite · fast</option></select></div>
+          <div class="control"><label for="thinkSelect">Think time / move</label><select id="thinkSelect"><option value="1000" selected>Fast · 1 second</option><option value="3000">Strong · 3 seconds</option><option value="7000">Deep · 7 seconds</option><option value="15000">Max · 15 seconds</option></select></div>
+        </div>
+        <div class="engine-note" id="engineNote">Stockfish Lite is bundled for quick mobile analysis. Longer think times may improve recommendations, but no finite search guarantees a perfect move.</div>
+        <div class="control" style="margin-top:13px"><label for="modeSelect">How do you want to play?</label><select id="modeSelect"><option value="guide">I play both sides · guide every turn</option><option value="vs">Play against Stockfish</option><option value="watch">Watch engine play both sides</option></select></div>
+        <div class="control" id="sideControl" style="display:none;margin-top:9px"><label for="sideSelect">Your side</label><select id="sideSelect"><option value="w">White</option><option value="b">Black</option></select></div>
+        <div class="status-line" id="statusLine">Your current game is saved locally after every move.</div>
+      </section>
+
+      <section class="analysis-card card">
+        <div class="subhead-row"><h2 class="subhead">Best continuation</h2><span class="depth-badge" id="depthBadge">Stockfish 19 · readying</span></div>
+        <div class="lines" id="lines"><div class="line-empty">The engine will show its best move and candidate lines here after it starts.</div></div>
+        <div class="progress-info"><span id="searchProgress">Search starts automatically</span><span id="searchSpeed">—</span></div>
+      </section>
+
+      <section class="history-card card">
+        <div class="history-toolbar"><h2>Move history</h2><span class="history-count" id="historyCount">0 plies</span></div>
+        <div class="move-list" id="moveList"><div class="empty-history">No moves yet. Make a move for either side.</div></div>
+        <div class="fen-wrap"><input class="fen-input" id="fenInput" type="text" spellcheck="false" placeholder="Paste a FEN position to analyze"><button class="btn small" id="loadFenBtn" type="button">Load FEN</button></div>
+      </section>
+      <p class="footer-note">Stockfish 19 Lite runs locally on this phone. Longer searches can improve analysis, but no finite search guarantees a mathematically perfect move.</p>
+    </aside>
+  </main>
+</div>
+
+<div class="promotion-cover" id="promotionDialog" role="dialog" aria-modal="true" aria-label="Choose promotion piece"><div class="dialog"><h3>Promote your pawn</h3><p>Choose the piece for this move.</p><div class="promo-options" id="promotionOptions"></div></div></div>
+<div class="confirm-cover" id="confirmDialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"><div class="dialog"><h3 id="confirmTitle">Start a new game?</h3><p>Your current position is saved in this browser. Starting a new game replaces that saved game.</p><div class="dialog-actions"><button class="btn" id="cancelNewBtn" type="button">Keep playing</button><button class="btn danger" id="confirmNewBtn" type="button">Start new game</button></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
+
+const STORAGE_KEY='chess-guider-stockfish19-v1';
+const GLYPH={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+const FILES=['a','b','c','d','e','f','g','h'];
+const ENGINE_FILES={lite:'./engine/stockfish-19-lite-single.js'};
+const $=id=>document.getElementById(id);
+let game=new Chess();
+let baseFen=DEFAULT_POSITION;
+let flipped=false;
+let selectedSquare=null;
+let pendingPromotion=null;
+let worker=null;
+let engineReady=false;
+let engineVariant='lite';
+let activeSearch=null;
+let completedSearch=null;
+let pendingSearch=null;
+let latestSearchId=0;
+let searchTimer=0;
+let autoMoveTimer=0;
+let toastTimer=0;
+let savedResume=false;
+let selectedSide='w';
+let lastMove=null;
+let analysisBestUci=null;
+
+function safeGetSave(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')}catch{return null}}
+function restoreGame(){
+  const saved=safeGetSave();
+  if(!saved||!Array.isArray(saved.moves))return false;
+  try{
+    $('engineSelect').value='lite';
+    if(saved.settingsVersion!==3&&String(saved.think)==='3000')$('thinkSelect').value='1000';
+    else if(['1000','3000','7000','15000'].includes(String(saved.think)))$('thinkSelect').value=String(saved.think);
+    if(saved.side==='w'||saved.side==='b'){$('sideSelect').value=saved.side;selectedSide=saved.side;}
+    const restored=new Chess(saved.baseFen||DEFAULT_POSITION);
+    for(const san of saved.moves)restored.move(san);
+    if(saved.fen&&restored.fen()!==saved.fen){const fromFen=new Chess(saved.fen);game=fromFen;baseFen=fromFen.fen();lastMove=null;}
+    else{game=restored;baseFen=saved.baseFen||DEFAULT_POSITION;}
+    flipped=!!saved.flipped;savedResume=saved.moves.length>0||baseFen!==DEFAULT_POSITION;
+    return true;
+  }catch(err){console.warn('Saved game could not be restored',err);return false;}
+}
+function saveGame(){
+  try{
+    const data={baseFen,moves:game.history(),fen:game.fen(),flipped,engine:$('engineSelect').value,think:$('thinkSelect').value,side:$('sideSelect').value,settingsVersion:3,savedAt:Date.now()};
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    $('saveBadge').textContent='Saved on this device';
+    $('saveBadge').style.color='#cfe6b7';
+  }catch(err){$('saveBadge').textContent='Save unavailable';console.warn('Could not save game',err);}
+}
+function showToast(message){const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
+function currentTurnName(){return game.turn()==='w'?'White':'Black'}
+function currentMode(){return $('modeSelect').value}
+function isGameOver(){return game.isGameOver()}
+function gameOverMessage(){
+  if(game.isCheckmate())return (game.turn()==='w'?'Black':'White')+' wins by checkmate';
+  if(game.isStalemate())return 'Draw by stalemate';
+  if(game.isThreefoldRepetition())return 'Draw by threefold repetition';
+  if(game.isInsufficientMaterial())return 'Draw — insufficient material';
+  if(game.isDrawByFiftyMoves())return 'Draw by the fifty-move rule';
+  if(game.isDraw())return 'Game drawn';
+  return 'Game over';
+}
+function engineControlsBlocked(){return currentMode()==='watch'||(currentMode()==='vs'&&game.turn()!==selectedSide)}
+function lastVerboseMove(){const history=game.history({verbose:true});return history.length?history[history.length-1]:null}
+function boardBestMove(){
+  const shown=activeSearch||completedSearch;
+  if(!analysisBestUci||!shown||shown.fen!==game.fen())return null;
+  const m=analysisBestUci;
+  if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/i.test(m))return null;
+  return {from:m.slice(0,2),to:m.slice(2,4)};
+}
+function renderBoard(){
+  const board=$('board');board.innerHTML='';
+  const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
+  const files=flipped?['h','g','f','e','d','c','b','a']:FILES;
+  const legal=selectedSquare?game.moves({square:selectedSquare,verbose:true}):[];
+  const best=boardBestMove();
+  const last=lastMove||lastVerboseMove();
+  for(let ri=0;ri<8;ri++){
+    const rank=ranks[ri];
+    for(let fi=0;fi<8;fi++){
+      const file=files[fi],square=file+rank,piece=game.get(square);
+      const btn=document.createElement('button');btn.type='button';btn.className='square '+(((FILES.indexOf(file)+rank)%2===0)?'light':'dark');btn.dataset.square=square;btn.setAttribute('role','gridcell');
+      btn.setAttribute('aria-label',square+(piece?' '+(piece.color==='w'?'White ':'Black ')+({k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}[piece.type]):' empty'));
+      if(selectedSquare===square)btn.classList.add('selected');
+      if(last&&last.from===square)btn.classList.add('last-from');if(last&&last.to===square)btn.classList.add('last-to');
+      if(best&&best.from===square)btn.classList.add('best-from');if(best&&best.to===square)btn.classList.add('best-to');
+      const possible=legal.find(m=>m.to===square);
+      if(possible){const mark=document.createElement('span');mark.className=piece?'capture-ring':'move-dot';btn.appendChild(mark)}
+      if(fi===0){const c=document.createElement('span');c.className='coord rank';c.textContent=String(rank);btn.appendChild(c)}
+      if(ri===7){const c=document.createElement('span');c.className='coord file';c.textContent=file;btn.appendChild(c)}
+      if(piece){const p=document.createElement('span');p.className='piece '+(piece.color==='w'?'white':'black');p.textContent=GLYPH[piece.color+piece.type];btn.appendChild(p)}
+      if(best&&best.from===square){const badge=document.createElement('span');badge.className='hint-badge';badge.textContent='FROM';btn.appendChild(badge)}
+      if(best&&best.to===square){const badge=document.createElement('span');badge.className='hint-badge';badge.textContent='TO';btn.appendChild(badge)}
+      btn.disabled=engineControlsBlocked()||isGameOver();btn.addEventListener('click',()=>onSquareClick(square));board.appendChild(btn);
+    }
+  }
+  $('orientationLabel').textContent=flipped?'Black view':'White view';
+}
+function renderHistory(){
+  const hist=game.history({verbose:true});$('historyCount').textContent=hist.length+' plies';$('moveCount').textContent=(hist.length?`Move ${Math.ceil(hist.length/2)} · ${hist.length} half-move${hist.length===1?'':'s'}`:'New game · 0 half-moves');
+  const list=$('moveList');list.innerHTML='';
+  if(!hist.length){list.innerHTML='<div class="empty-history">No moves yet. Make a move for either side.</div>';return}
+  for(let i=0;i<hist.length;i+=2){const row=document.createElement('div');row.className='move-row';const no=document.createElement('span');no.className='move-no';no.textContent=(Math.floor(i/2)+1)+'.';const w=document.createElement('span');w.className='move-san';w.textContent=hist[i]?.san||'';if(i===hist.length-1)w.classList.add('latest');const b=document.createElement('span');b.className='move-san';b.textContent=hist[i+1]?.san||'';if(i+1===hist.length-1)b.classList.add('latest');row.append(no,w,b);list.appendChild(row)}
+  list.scrollTop=list.scrollHeight;
+}
+function updateGameStatus(){
+  const chip=$('turnChip');const turn=game.turn();chip.classList.toggle('black',turn==='b');$('turnText').textContent=currentTurnName()+' to move';
+  const msg=isGameOver()?gameOverMessage():(game.isCheck()?'Check — '+currentTurnName()+' to respond':'Make a move — guidance updates automatically');
+  $('gameState').innerHTML=isGameOver()?'<strong>'+escapeHtml(msg)+'</strong>':'<strong>'+escapeHtml(msg.split(' — ')[0])+'</strong>'+(msg.includes(' — ')?' — '+escapeHtml(msg.split(' — ').slice(1).join(' — ')):'');
+  $('undoBtn').disabled=game.history().length===0;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderAll(){renderBoard();renderHistory();updateGameStatus();}
+function isPromotionMove(from,to){return game.moves({square:from,verbose:true}).some(m=>m.to===to&&m.promotion)}
+function onSquareClick(square){
+  if(engineControlsBlocked()||isGameOver())return;
+  const piece=game.get(square);
+  if(!selectedSquare){if(piece&&piece.color===game.turn()){selectedSquare=square;renderBoard()}return}
+  if(selectedSquare===square){selectedSquare=null;renderBoard();return}
+  const candidate=game.moves({square:selectedSquare,verbose:true}).find(m=>m.to===square);
+  if(candidate){if(candidate.promotion){openPromotion(selectedSquare,square);return}commitMove({from:selectedSquare,to:square});return}
+  if(piece&&piece.color===game.turn()){selectedSquare=square;renderBoard();return}
+  selectedSquare=null;renderBoard();
+}
+function openPromotion(from,to){
+  pendingPromotion={from,to};const wrap=$('promotionOptions');wrap.innerHTML='';const color=game.turn();const choices=['q','r','b','n'];
+  for(const type of choices){const btn=document.createElement('button');btn.className='promo-choice';btn.type='button';btn.setAttribute('aria-label','Promote to '+type);btn.textContent=GLYPH[color+type];btn.addEventListener('click',()=>{const p=pendingPromotion;pendingPromotion=null;$('promotionDialog').classList.remove('open');commitMove({from:p.from,to:p.to,promotion:type})});wrap.appendChild(btn)}
+  $('promotionDialog').classList.add('open');
+}
+function commitMove(move){
+  clearTimeout(autoMoveTimer);selectedSquare=null;
+  try{const made=game.move(move);if(!made){showToast('That move is not legal.');renderBoard();return}lastMove=made;saveGame();renderAll();startAnalysis();}
+  catch(err){console.warn(err);showToast('Move could not be applied.');renderBoard()}
+}
+function undoMove(){
+  clearTimeout(autoMoveTimer);let undone=game.undo();if(!undone)return;
+  if(currentMode()==='vs'&&game.history().length&&game.turn()!==selectedSide)game.undo();
+  selectedSquare=null;lastMove=lastVerboseMove();saveGame();renderAll();startAnalysis();showToast('Move undone. Game remains saved.');
+}
+function askNewGame(){if(game.history().length||game.fen()!==DEFAULT_POSITION)$('confirmDialog').classList.add('open');else resetGame()}
+function resetGame(){clearTimeout(autoMoveTimer);game=new Chess();baseFen=DEFAULT_POSITION;lastMove=null;selectedSquare=null;analysisBestUci=null;$('confirmDialog').classList.remove('open');saveGame();renderAll();startAnalysis();showToast('New game ready. Auto-save is on.');}
+function flipBoard(){flipped=!flipped;saveGame();renderBoard();}
+function copyFen(){const fen=game.fen();$('fenInput').value=fen;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(fen).then(()=>showToast('Current FEN copied.')).catch(()=>{ $('fenInput').select();showToast('FEN is selected — copy it.');})}else{$('fenInput').select();showToast('FEN is selected — copy it.')}}
+function loadFen(){
+  const fen=$('fenInput').value.trim();if(!fen){showToast('Paste a FEN position first.');return}
+  try{const loaded=new Chess(fen);game=loaded;baseFen=loaded.fen();lastMove=null;selectedSquare=null;analysisBestUci=null;clearTimeout(autoMoveTimer);saveGame();renderAll();startAnalysis();showToast('Position loaded — engine analyzing.');}
+  catch(err){showToast('That FEN is invalid. Check the position and try again.');}
+}
+function formatScore(line,turn){
+  if(!line)return '—';
+  if(line.scoreType==='mate'){
+    const whiteMate=turn==='w'?line.score:-line.score;
+    if(whiteMate===0)return 'Mate';
+    return (whiteMate>0?'White':'Black')+' M'+Math.abs(whiteMate);
+  }
+  const whiteCp=(turn==='w'?line.score:-line.score)/100;
+  if(Math.abs(whiteCp)<0.05)return 'Equal';
+  return (whiteCp>0?'White +':'Black +')+Math.abs(whiteCp).toFixed(2);
+}
+function evalPercent(line,turn){
+  if(!line)return 50;
+  if(line.scoreType==='mate'){const w=turn==='w'?line.score:-line.score;return w>0?97:3}
+  const cp=(turn==='w'?line.score:-line.score);
+  return Math.max(3,Math.min(97,50+47*Math.tanh(cp/400)));
+}
+function parseInfo(line){
+  const tokens=line.trim().split(/\s+/);const get=(key)=>{const i=tokens.indexOf(key);return i>=0&&i+1<tokens.length?tokens[i+1]:null};
+  const depth=Number(get('depth')||0), multipv=Number(get('multipv')||1), scoreIndex=tokens.indexOf('score');
+  if(!scoreIndex||scoreIndex<0||scoreIndex+2>=tokens.length)return null;
+  const scoreType=tokens[scoreIndex+1];if(scoreType!=='cp'&&scoreType!=='mate')return null;
+  const score=Number(tokens[scoreIndex+2]);if(!Number.isFinite(score))return null;
+  const pvi=tokens.indexOf('pv');const pv=pvi>=0?tokens.slice(pvi+1):[];
+  return{depth,seldepth:Number(get('seldepth')||0),multipv,scoreType,score,nodes:Number(get('nodes')||0),nps:Number(get('nps')||0),time:Number(get('time')||0),pv};
+}
+function pvToSan(fen,pv){
+  try{const lineGame=new Chess(fen);const san=[];for(const uci of pv){if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/i.test(uci))break;const move=lineGame.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci[4]?{promotion:uci[4].toLowerCase()}:{})});if(!move)break;san.push(move.san)}return san.join(' ')}catch{return ''}
+}
+function uciMoveToSan(fen,uci){const san=pvToSan(fen,[uci]);return san||uci||'—'}
+function renderAnalysis(job,complete=false){
+  if(!job||job.fen!==game.fen()||job.id!==latestSearchId)return;
+  const lines=[...job.lines.values()].sort((a,b)=>a.multipv-b.multipv);const top=lines[0]||null;
+  const bestUci=(job.bestmove&&job.bestmove!=='(none)'?job.bestmove.split(' ')[0]:null)||(top&&top.pv[0])||null;
+  analysisBestUci=bestUci;renderBoard();
+  if(!top&&!bestUci){$('bestMove').textContent=isGameOver()?'Game over':'…';$('moveRoute').textContent=isGameOver()?gameOverMessage():'Waiting for Stockfish…';$('evalChip').innerHTML='Eval<br><strong>—</strong>';$('evalText').textContent='Waiting for engine';$('lines').innerHTML='<div class="line-empty">Stockfish is searching this position…</div>';return}
+  const san=top&&top.pv.length?uciMoveToSan(job.fen,top.pv[0]):uciMoveToSan(job.fen,bestUci);
+  $('bestLabel').textContent='Best move · '+(job.turn==='w'?'White':'Black');$('bestMove').textContent=san||'—';
+  if(bestUci&&/^[a-h][1-8][a-h][1-8]/.test(bestUci))$('moveRoute').innerHTML='<span class="route-square">'+escapeHtml(bestUci.slice(0,2))+'</span> &nbsp;→&nbsp; <span class="route-square">'+escapeHtml(bestUci.slice(2,4))+'</span>'+(bestUci[4]?' · promote to '+bestUci[4].toUpperCase():'');
+  const scoreText=formatScore(top,job.turn);$('evalChip').innerHTML='Eval<br><strong>'+escapeHtml(scoreText)+'</strong>';$('evalText').textContent=scoreText;$('evalWhite').style.width=evalPercent(top,job.turn)+'%';
+  if(!lines.length&&bestUci){$('lines').innerHTML='<div class="line-item"><span class="line-num">1</span><span class="line-san">'+escapeHtml(san)+'</span><span class="line-score">'+escapeHtml(scoreText)+'</span></div>'}
+  else $('lines').innerHTML=lines.map((line,index)=>{const seq=pvToSan(job.fen,line.pv)||'Searching…';return'<div class="line-item"><span class="line-num">'+(index+1)+'</span><span class="line-san">'+escapeHtml(seq)+'</span><span class="line-score">'+escapeHtml(formatScore(line,job.turn))+'</span></div>'}).join('');
+  const d=top?top.depth:0;$('depthBadge').textContent=d?'Depth '+d+' · '+(top.seldepth?'sel '+top.seldepth:'')+(complete?' · complete':' · thinking'):'Stockfish 19 · starting';
+  $('searchProgress').textContent=top?'Depth '+top.depth+' · '+(top.nodes?formatCount(top.nodes)+' nodes':'calculating'):(complete?'Analysis complete':'Searching current position');
+  $('searchSpeed').textContent=top&&top.nps?formatCount(top.nps)+' n/s':'';
+  $('playBestBtn').disabled=!complete||!bestUci||isGameOver()||currentMode()==='watch';
+  $('playBestBtn').textContent=complete?'▶  Play recommended move':'⏳  Engine thinking…';
+}
+function formatCount(n){if(n>=1e9)return(n/1e9).toFixed(1)+'B';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return String(n)}
+function setEngineStatus(kind,text){const el=$('engineStatus');el.className='engine-status '+kind;$('engineStatusText').textContent=text}
+function showEngineError(message){setEngineStatus('error','Engine error');$('statusLine').textContent=message;$('depthBadge').textContent='Engine unavailable';$('lines').innerHTML='<div class="line-empty">Could not start Stockfish. Open this app through a local web server (not as a file), then reload.</div>';}
+function sendSearch(job){
+  if(!worker||!engineReady){pendingSearch=job;return}
+  activeSearch={...job,lines:new Map(),bestmove:null};pendingSearch=null;
+  $('playBestBtn').disabled=true;$('playBestBtn').textContent='⏳  Engine thinking…';setEngineStatus('thinking',engineVariant==='full'?'Stockfish Full thinking':'Stockfish thinking');$('statusLine').textContent='Analyzing '+(job.turn==='w'?'White':'Black')+' to move…';
+  renderAnalysis(activeSearch,false);
+  try{worker.postMessage('position fen '+job.fen);worker.postMessage('go movetime '+Number($('thinkSelect').value));}
+  catch(err){showEngineError('Stockfish could not analyze this position.');}
+}
+function startAnalysis(){
+  clearTimeout(searchTimer);clearTimeout(autoMoveTimer);analysisBestUci=null;completedSearch=null;
+  if(isGameOver()){
+    latestSearchId++;pendingSearch=null;activeSearch=null;if(worker&&engineReady)worker.postMessage('stop');$('bestMove').textContent='Game over';$('bestLabel').textContent='Position complete';$('moveRoute').textContent=gameOverMessage();$('evalChip').innerHTML='Eval<br><strong>—</strong>';$('evalText').textContent=gameOverMessage();$('evalWhite').style.width='50%';$('lines').innerHTML='<div class="line-empty">The game has ended. Start a new game or load another FEN to continue.</div>';$('playBestBtn').disabled=true;$('playBestBtn').textContent='▶  Play recommended move';$('searchProgress').textContent='No search — game ended';$('depthBadge').textContent='Game over';setEngineStatus(engineReady?'ready':'thinking',engineReady?'Stockfish ready':'Loading engine…');renderBoard();return;
+  }
+  const job={id:++latestSearchId,fen:game.fen(),turn:game.turn()};pendingSearch=job;
+  $('bestLabel').textContent='Best move · '+(job.turn==='w'?'White':'Black');$('bestMove').textContent='…';$('moveRoute').textContent='Finding the best continuation';$('evalChip').innerHTML='Eval<br><strong>—</strong>';$('evalText').textContent='Analyzing current position';$('evalWhite').style.width='50%';$('lines').innerHTML='<div class="line-empty">Stockfish is analyzing this position…</div>';$('playBestBtn').disabled=true;$('playBestBtn').textContent='⏳  Engine thinking…';$('searchProgress').textContent='Search starts automatically';$('searchSpeed').textContent='';renderBoard();
+  if(!engineReady){return}
+  if(activeSearch){try{worker.postMessage('stop')}catch{};return}
+  searchTimer=setTimeout(()=>{if(pendingSearch&&pendingSearch.id===job.id){const next=pendingSearch;pendingSearch=null;sendSearch(next)}},0);
+}
+function handleUciLine(raw){
+  const line=String(raw).trim();if(!line)return;
+  if(line==='uciok'){
+    try{worker.postMessage('setoption name Threads value 1');worker.postMessage('setoption name Hash value 64');worker.postMessage('setoption name MultiPV value 1');worker.postMessage('isready')}catch(err){showEngineError('Stockfish failed while initializing.')}return;
+  }
+  if(line==='readyok'){
+    engineReady=true;setEngineStatus('ready','Stockfish ready');$('depthBadge').textContent='Stockfish 19 · ready';$('statusLine').textContent=engineVariant==='full'?'Full Stockfish 19 loaded.':'Stockfish 19 Lite ready.';
+    if(pendingSearch){const job=pendingSearch;pendingSearch=null;sendSearch(job)}else startAnalysis();return;
+  }
+  if(line.startsWith('info ')&&activeSearch){const info=parseInfo(line);if(!info)return;const old=activeSearch.lines.get(info.multipv);if(old&&old.depth>info.depth)return;activeSearch.lines.set(info.multipv,info);renderAnalysis(activeSearch,false);return}
+  if(line.startsWith('bestmove ')){
+    const finished=activeSearch;if(!finished)return;finished.bestmove=line.slice(9).trim();const isCurrent=finished.id===latestSearchId&&finished.fen===game.fen();activeSearch=null;
+    if(isCurrent){completedSearch=finished;setEngineStatus('ready','Stockfish ready');renderAnalysis(finished,true);$('statusLine').textContent='Analysis complete · game saved locally.';maybeAutoPlay(finished)}
+    if(pendingSearch){const next=pendingSearch;pendingSearch=null;sendSearch(next)}return;
+  }
+}
+function bootEngine(variant){
+  engineVariant=variant;engineReady=false;pendingSearch={id:++latestSearchId,fen:game.fen(),turn:game.turn()};activeSearch=null;completedSearch=null;analysisBestUci=null;clearTimeout(searchTimer);clearTimeout(autoMoveTimer);
+  if(worker){try{worker.terminate()}catch{}worker=null}
+  const name=variant==='full'?'Full Stockfish 19 (~95 MB)':'Stockfish 19 Lite';setEngineStatus('thinking','Loading '+(variant==='full'?'Full engine…':'engine…'));$('depthBadge').textContent=variant==='full'?'Loading full engine · ~95 MB':'Loading Stockfish 19 Lite';$('statusLine').textContent=variant==='full'?'Loading the larger full-strength engine locally. It may take a little while on first use.':'Starting the fast Stockfish 19 Lite engine…';$('engineNote').textContent=variant==='full'?'Full Stockfish 19 is stronger than Lite. Its ~95 MB engine is served locally and may take longer to load the first time.':'Fast mode is 1 second; the current best candidate appears while Stockfish searches. For stronger analysis, select Full and 7–15 seconds. Full loads locally and is about 95 MB.';
+  $('playBestBtn').disabled=true;$('bestMove').textContent='…';$('lines').innerHTML='<div class="line-empty">Loading '+escapeHtml(name)+' in a background worker…</div>';
+  try{worker=new Worker(ENGINE_FILES[variant]);worker.onmessage=e=>{const data=e.data;if(typeof data==='string')data.split(/\r?\n/).forEach(handleUciLine);else if(Array.isArray(data))data.forEach(x=>String(x).split(/\r?\n/).forEach(handleUciLine))};worker.onerror=e=>{console.error('Stockfish worker error',e);showEngineError('The engine worker could not load its WASM file. Use the bundled app through its local server.')};worker.postMessage('uci')}
+  catch(err){console.error(err);showEngineError('This browser could not create the Stockfish worker. Open the app over HTTP/HTTPS, not file://.');}
+}
+function uciToMoveObject(uci){if(!uci||!/[a-h][1-8][a-h][1-8]/.test(uci))return null;return{from:uci.slice(0,2),to:uci.slice(2,4),...(uci[4]?{promotion:uci[4].toLowerCase()}:{})}}
+function playBestUci(job,uci){
+  if(!job||job.id!==latestSearchId||job.fen!==game.fen())return false;
+  const move=uciToMoveObject(uci);if(!move)return false;
+  try{const played=game.move(move);if(!played)return false;lastMove=played;selectedSquare=null;saveGame();renderAll();startAnalysis();return true}catch{return false}
+}
+function playRecommended(){
+  const search=completedSearch;
+  if(!search||search.id!==latestSearchId||search.fen!==game.fen()||!search.bestmove)return;
+  const uci=search.bestmove.split(' ')[0];if(playBestUci(search,uci))showToast('Recommended move played. Next side is being analyzed.');
+}
+function maybeAutoPlay(finished){
+  const mode=currentMode();const shouldPlay=mode==='watch'||(mode==='vs'&&game.turn()!==selectedSide);if(!shouldPlay)return;
+  const uci=(finished.bestmove||'').split(' ')[0];if(!uci||uci==='(none)')return;
+  autoMoveTimer=setTimeout(()=>{if(finished.id===latestSearchId&&finished.fen===game.fen())playBestUci(finished,uci)},mode==='watch'?850:300);
+}
+function updateModeUi(){const mode=currentMode();$('sideControl').style.display=mode==='vs'?'block':'none';renderBoard();const ready=activeSearch||completedSearch;if(mode==='vs'&&game.turn()!==selectedSide&&ready?.bestmove)maybeAutoPlay(ready);if(mode==='watch'&&ready?.bestmove)maybeAutoPlay(ready);}
+
+$('newGameBtn').addEventListener('click',askNewGame);
+$('cancelNewBtn').addEventListener('click',()=>$('confirmDialog').classList.remove('open'));
+$('confirmNewBtn').addEventListener('click',resetGame);
+$('undoBtn').addEventListener('click',undoMove);
+$('flipBtn').addEventListener('click',flipBoard);
+$('copyFenBtn').addEventListener('click',copyFen);
+$('loadFenBtn').addEventListener('click',loadFen);
+$('fenInput').addEventListener('keydown',e=>{if(e.key==='Enter')loadFen()});
+$('playBestBtn').addEventListener('click',playRecommended);
+$('modeSelect').addEventListener('change',()=>{clearTimeout(autoMoveTimer);updateModeUi()});
+$('sideSelect').addEventListener('change',()=>{selectedSide=$('sideSelect').value;saveGame();updateModeUi();if(currentMode()==='vs'&&game.turn()!==selectedSide&&!activeSearch&&!completedSearch)startAnalysis()});
+$('engineSelect').addEventListener('change',()=>{saveGame();bootEngine($('engineSelect').value)});
+$('thinkSelect').addEventListener('change',()=>{saveGame();startAnalysis()});
+$('promotionDialog').addEventListener('click',e=>{if(e.target===$('promotionDialog')){$('promotionDialog').classList.remove('open');pendingPromotion=null}});
+$('confirmDialog').addEventListener('click',e=>{if(e.target===$('confirmDialog'))$('confirmDialog').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('promotionDialog').classList.remove('open');$('confirmDialog').classList.remove('open');pendingPromotion=null}});
+
+async function initFloatingWindowControls(){
+  const bridge=window.chessDesk;if(!bridge)return;
+  document.body.classList.add('desktop-floating');
+  $('floatingControls').hidden=false;
+  let pinned=true;
+  try{const settings=await bridge.getSettings();if(settings){pinned=!!settings.alwaysOnTop;$('opacityRange').value=String(Math.round(settings.opacity*100));$('opacityReadout').textContent=Math.round(settings.opacity*100)+'%';paintPin()}}catch(err){console.warn('Desktop window settings unavailable',err)}
+  function paintPin(){const b=$('pinToggle');b.textContent=pinned?'📌 Pinned':'Pin window';b.setAttribute('aria-pressed',String(pinned));b.classList.toggle('primary',pinned)}
+  $('opacityRange').addEventListener('input',()=>{const value=Number($('opacityRange').value);$('opacityReadout').textContent=value+'%';bridge.setOpacity(value/100).catch(err=>console.warn('Opacity update failed',err))});
+  $('pinToggle').addEventListener('click',async()=>{try{pinned=!!(await bridge.setAlwaysOnTop(!pinned));paintPin()}catch(err){console.warn('Pin update failed',err)}});
+}
+initFloatingWindowControls();
+const pwaInstalled=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+if(pwaInstalled)document.body.classList.add('pwa-installed');
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('Offline app cache could not be registered',err));}
+restoreGame();renderAll();saveGame();
+if(savedResume)showToast('Saved game resumed — it will keep saving after every move.');
+bootEngine($('engineSelect').value||'lite');
+</script>
+</body>
+</html>
